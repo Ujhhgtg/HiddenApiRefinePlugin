@@ -5,6 +5,11 @@ plugins {
     signing
 }
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
 dependencies {
     compileOnly(gradleApi())
 
@@ -13,6 +18,14 @@ dependencies {
 
     compileOnly(libs.android.gradle)
     implementation(libs.asm.all)
+
+    testImplementation(libs.android.gradle)
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
 }
 
 gradlePlugin {

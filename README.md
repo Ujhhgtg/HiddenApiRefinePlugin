@@ -122,3 +122,20 @@ Replace all the `<version>` below with the version shows here.
    ```
 
    After R8, this "cast" will be "removed" or "inlined". This line will be identical to a normal method call.
+
+### Optional Configuration
+
+By default, the plugin transforms only the current module's classes (`Scope.PROJECT`) using a parallel `ScopedArtifacts` task with constant-pool pre-filtering, avoiding unnecessary processing of external dependency JARs.
+
+If an application module depends on unrefined library modules or third-party AARs/JARs that reference `@RefineAs` stub classes, you can opt in to `Scope.ALL` (which uses AGP's ASM instrumentation pipeline with pre-extracted O(1) mappings and independent per-JAR caching) and optionally exclude packages:
+
+```kotlin
+import dev.rikka.tools.refine.RefineExtension
+
+refine {
+    // Default: RefineExtension.Scope.PROJECT
+    scope = RefineExtension.Scope.ALL
+    // Optional glob patterns matching '/'-separated relative class paths
+    excludes.add("com/composables/**")
+}
+```

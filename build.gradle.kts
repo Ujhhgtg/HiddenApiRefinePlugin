@@ -1,4 +1,4 @@
-task("clean", type = Delete::class) {
+tasks.register<Delete>("clean") {
     delete(layout.buildDirectory)
 }
 
