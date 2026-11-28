@@ -4,7 +4,7 @@ tasks.register<Delete>("clean") {
 
 subprojects {
     group = "dev.ujhhgtg.hiddenapirefine"
-    version = "4.4.0"
+    version = "5.0.0"
 
     plugins.withId("java") {
         extensions.configure<JavaPluginExtension> {
