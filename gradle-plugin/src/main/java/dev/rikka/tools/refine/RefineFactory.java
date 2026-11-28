@@ -21,7 +21,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * AGP {@link AsmClassVisitorFactory} used in {@link RefineExtension.Scope#ALL} mode.
+ * AGP {@link AsmClassVisitorFactory} used in {@link RefineExtension.Scope#ALL} mode and for
+ * host/unit test components in {@link RefineExtension.Scope#PROJECT} mode.
  *
  * <p>Must remain a pure Gradle managed type (no instance fields) so Gradle's Worker API
  * isolates and snapshots it cleanly without falling back to Java serialization.

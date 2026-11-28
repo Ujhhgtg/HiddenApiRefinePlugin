@@ -4,8 +4,10 @@ import com.android.build.api.artifact.ScopedArtifact;
 import com.android.build.api.instrumentation.InstrumentationScope;
 import com.android.build.api.variant.AndroidComponentsExtension;
 import com.android.build.api.variant.Component;
+import com.android.build.api.variant.HostTest;
 import com.android.build.api.variant.LibraryAndroidComponentsExtension;
 import com.android.build.api.variant.ScopedArtifacts;
+import com.android.build.api.variant.UnitTest;
 import kotlin.Unit;
 import org.gradle.api.GradleException;
 import org.gradle.api.Plugin;
@@ -40,9 +42,16 @@ public class RefinePlugin implements Plugin<Project> {
 
             for (final Component component : variant.getComponents()) {
                 if (configuredScope == RefineExtension.Scope.PROJECT) {
-                    configureProjectScope(target, component, excludes);
+                    if (component instanceof HostTest || component instanceof UnitTest) {
+                        // AGP's ScopedArtifact.CLASSES.toTransform merges project classes into a single JAR,
+                        // which Gradle's Test task (testClassesDirs) does not scan for test classes.
+                        // Use AGP's PROJECT instrumentation pipeline for host/unit tests so classes remain directories.
+                        configureInstrumentationScope(target, component, excludes, InstrumentationScope.PROJECT);
+                    } else {
+                        configureProjectScope(target, component, excludes);
+                    }
                 } else {
-                    configureAllScope(target, component, excludes);
+                    configureInstrumentationScope(target, component, excludes, InstrumentationScope.ALL);
                 }
             }
         });
@@ -75,10 +84,11 @@ public class RefinePlugin implements Plugin<Project> {
                 );
     }
 
-    private static void configureAllScope(
+    private static void configureInstrumentationScope(
             final Project target,
             final Component component,
-            final Set<String> excludes
+            final Set<String> excludes,
+            final InstrumentationScope scope
     ) {
         final TaskProvider<ExtractRefineMetadataTask> extractTask = target.getTasks().register(
                 taskName("extract", component.getName(), "RefineMetadata"),
@@ -99,7 +109,7 @@ public class RefinePlugin implements Plugin<Project> {
 
         component.getInstrumentation().transformClassesWith(
                 RefineFactory.class,
-                InstrumentationScope.ALL,
+                scope,
                 parameters -> {
                     parameters.getMappingsFile().set(
                             extractTask.flatMap(ExtractRefineMetadataTask::getMappingsFile)
