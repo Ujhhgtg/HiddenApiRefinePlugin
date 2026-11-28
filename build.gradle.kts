@@ -3,7 +3,7 @@ tasks.register<Delete>("clean") {
 }
 
 subprojects {
-    group = "dev.rikka.tools.refine"
+    group = "dev.ujhhgtg.hiddenapirefine"
     version = "4.4.0"
 
     plugins.withId("java") {
@@ -46,6 +46,18 @@ subprojects {
             }
             repositories {
                 mavenLocal()
+                maven {
+                    name = "ujhhgtgMvn"
+                    url = uri("https://mvn.pkgs.ujhhgtg.dev/")
+                    credentials {
+                        username = providers.gradleProperty("ujhhgtgMvnUsername")
+                            .orElse(providers.environmentVariable("UJHHGTG_MVN_USERNAME"))
+                            .orNull
+                        password = providers.gradleProperty("ujhhgtgMvnPassword")
+                            .orElse(providers.environmentVariable("UJHHGTG_MVN_PASSWORD"))
+                            .orNull
+                    }
+                }
                 maven {
                     name = "ossrh"
                     url = uri("https://s01.oss.sonatype.org/service/local/staging/deploy/maven2")

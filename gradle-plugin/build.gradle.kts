@@ -34,7 +34,7 @@ gradlePlugin {
             id = project.group.toString()
             displayName = "HiddenApiRefine"
             description = "A Gradle plugin that improves the experience when developing Android apps, especially system tools, that use hidden APIs."
-            implementationClass = "$id.RefinePlugin"
+            implementationClass = "dev.rikka.tools.refine.RefinePlugin"
         }
     }
 }
